@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Stremio VIDAA Installer Server
 ===============================
@@ -36,6 +36,13 @@ HTTPS_PORT = 443
 INSTALLER_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(INSTALLER_DIR)
 FALLBACK_UPSTREAM_DNS_SERVERS = [("1.1.1.1", 53), ("8.8.8.8", 53)]
+
+APP_BASE_URL = "http://192.168.100.116:8000"
+ICON_URL = (
+    "https://img.vidaahub.com/s3_bucket/9999/app/"
+    "9999_80d92da5-01bf-4416-b46b-901c63b257d1/"
+    "a14b838fd3d7a02375371564a0545f89?f=webp&resize=w_300,h_300"
+)
 
 # ---------------------------------------------------------------------------
 # Utility: detect local IP
@@ -331,14 +338,16 @@ def dns_server(local_ip):
 class InstallerHandler(http.server.SimpleHTTPRequestHandler):
     """Serve the installer UI plus the brand assets it references from app/."""
 
-    # The installer page references these at the site root; the files live in
-    # app/ (also the gh-pages root, so the same URLs work when the installer
-    # page is served from the deployed site instead of this server).
+    # Icon and logo routes redirect to the remote VidaaHub image.
+    # Font is still served from local disk (no remote equivalent).
+    ICON_REDIRECT_PATHS = {
+        "/icon.png",
+        "/shared/icon.png",
+        "/logo.png",
+        "/shared/logo.png",
+    }
+
     SHARED_FILES = {
-        "/icon.png": "icon.png",
-        "/shared/icon.png": "icon.png",
-        "/logo.png": "logo.png",
-        "/shared/logo.png": "logo.png",
         "/PlusJakartaSans.ttf": "PlusJakartaSans.ttf",
         "/shared/PlusJakartaSans.ttf": "PlusJakartaSans.ttf",
     }
@@ -369,7 +378,7 @@ class InstallerHandler(http.server.SimpleHTTPRequestHandler):
             local_ip = get_local_ip()
             srv = qs.get("server", ["http://" + local_ip + ":11470"])[0]
             target = (
-                "https://noobygains.github.io/stremio-vidaa-tv/?server="
+                APP_BASE_URL + "/?server="
                 + urllib.parse.quote(srv, safe="")
             )
             self.send_response(302)
@@ -379,6 +388,13 @@ class InstallerHandler(http.server.SimpleHTTPRequestHandler):
 
         if path in ("/", "/index.html"):
             return super().do_GET()
+
+        # Icon / logo: redirect to remote VidaaHub image
+        if path in self.ICON_REDIRECT_PATHS:
+            self.send_response(302)
+            self.send_header("Location", ICON_URL)
+            self.end_headers()
+            return
 
         if path in self.SHARED_FILES:
             file_path = self.resolve_shared_file(self.SHARED_FILES[path])

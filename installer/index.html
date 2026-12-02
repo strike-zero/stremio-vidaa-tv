@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -336,7 +336,7 @@
 <body>
 
 <div class="container">
-  <img class="logo" src="/logo.png" alt="Stremio">
+  <img class="logo" src="https://img.vidaahub.com/s3_bucket/9999/app/9999_80d92da5-01bf-4416-b46b-901c63b257d1/a14b838fd3d7a02375371564a0545f89?f=webp&resize=w_300,h_300" alt="Stremio">
   <h1>Stremio for VIDAA</h1>
   <p class="subtitle">One-click installer</p>
 
@@ -367,7 +367,7 @@
     If the app does not load after install, Developer Mode may be required.
     <ul>
       <li>Settings &gt; System &gt; About &gt; press <strong>1234</strong> on the remote &gt; toggle Developer Mode</li>
-      <li>Some TV models may not support Developer Mode — the app often works without it.</li>
+      <li>Some TV models may not support Developer Mode â€” the app often works without it.</li>
     </ul>
   </div>
 
@@ -398,14 +398,14 @@
   var APP_NAME    = "Stremio";
   var BUILD_ID    = "e2a7b41";
   var INSTALL_ORIGIN = window.location.origin;
-  var ICON_URL    = INSTALL_ORIGIN + "/icon.png";
+  var ICON_URL    = "https://img.vidaahub.com/s3_bucket/9999/app/9999_80d92da5-01bf-4416-b46b-901c63b257d1/a14b838fd3d7a02375371564a0545f89?f=webp&resize=w_300,h_300";
   var ON_VIDAAHUB = window.location.hostname === "vidaahub.com" || /\.vidaahub\.com$/i.test(window.location.hostname);
   var REGISTRY_ICON_URL = ON_VIDAAHUB
-    ? "https://noobygains.github.io/stremio-vidaa-tv/icon.png?v=2"
+    ? "https://img.vidaahub.com/s3_bucket/9999/app/9999_80d92da5-01bf-4416-b46b-901c63b257d1/a14b838fd3d7a02375371564a0545f89?f=webp&resize=w_300,h_300"
     : ICON_URL;
-  var APP_URL     = "https://noobygains.github.io/stremio-vidaa-tv/?install_source=method1";
-  var STORE_TYPE  = "store";
-  var GH_DOMAIN   = "noobygains.github.io";
+  var APP_URL     = "http://192.168.100.116:8000/?install_source=hisense";
+  var STORE_TYPE  = "hisense";
+  var GH_DOMAIN   = "192.168.100.116:8000";
   var APPINFO_PATH = "websdk/Appinfo.json";
   var APPINFO_MODE = 6;
 
@@ -503,13 +503,13 @@
       }).catch(function() {
         diagText.focus();
         diagText.select();
-        setStatus("Copy failed — diagnostics selected for manual copy.", "warning");
+        setStatus("Copy failed â€” diagnostics selected for manual copy.", "warning");
       });
       return;
     }
     diagText.focus();
     diagText.select();
-    setStatus("Clipboard API unavailable — diagnostics selected for manual copy.", "warning");
+    setStatus("Clipboard API unavailable â€” diagnostics selected for manual copy.", "warning");
   }
 
   function setStatus(text, type) {
@@ -608,7 +608,7 @@
    * immediately. The official Stremio installer does this via an APPMessage /
    * AllAppsUpdate sent over omi_platform.sendPlatformMessage. Without this
    * message the launcher may not see the newly installed app until a full
-   * reboot — and on some firmware, never at all. Mirrors the pattern from
+   * reboot â€” and on some firmware, never at all. Mirrors the pattern from
    * github.com/Stremio/stremio-hisense-install. */
   function refreshAppsOnHisenseUI(appInfo) {
     var msg = {
@@ -644,7 +644,7 @@
   /* Newer firmware accepts Hisense_installApp, reports success, and then never
    * adds the launcher entry. The web-app list itself lives in
    * websdk/Appinfo.json and can be read/written directly through
-   * HiUtils_createRequest — the technique documented by
+   * HiUtils_createRequest â€” the technique documented by
    * github.com/weinzii/vidaa-edge. The registry path runs first whenever the
    * API exists; the legacy call below remains as fallback. */
   function readAppRegistry() {
@@ -726,7 +726,7 @@
     if (!apps) {
       /* Never write blind: rewriting a registry we could not read would wipe
        * every installed web app. Bail out and let the legacy API try. */
-      diagState.registryInstall.error = "Appinfo.json unreadable — refusing to overwrite it";
+      diagState.registryInstall.error = "Appinfo.json unreadable â€” refusing to overwrite it";
       renderDiagnostics();
       return false;
     }
@@ -774,7 +774,7 @@
     disableButtons(true);
 
     registerDomain(function(ok) {
-      /* ok is always true — domain registration is non-blocking */
+      /* ok is always true â€” domain registration is non-blocking */
       setStatus("Installing Stremio...", "working");
       showProgress(60);
       diagState.install.attempted = true;
@@ -791,7 +791,7 @@
         setStatus(
           "Installed via app registry \u2014 Stremio was written directly into the launcher's app list. " +
           "Fully restart your TV now (not standby \u2014 unplug for 10 seconds if needed); Stremio appears at the end of the app list. " +
-          "If it still does not show, bookmark noobygains.github.io/stremio-vidaa-tv in the TV Browser (Method 1) \u2014 everything works the same.",
+          "If it still does not show, bookmark 192.168.100.116:8000 in the TV Browser (Method 1) \u2014 everything works the same.",
           "success"
         );
         renderDiagnostics();
@@ -806,7 +806,7 @@
           "No install path worked on this firmware \u2014 Hisense_installApp is " +
           (hasLegacyInstall ? "present" : "missing") + " and the app registry write " +
           (hasRegistryApi ? "failed" : "is unavailable") + ". " +
-          "Use Method 1: open the TV Browser and go to noobygains.github.io/stremio-vidaa-tv",
+          "Use Method 1: open the TV Browser and go to 192.168.100.116:8000",
           "error"
         );
         hideProgress();
@@ -833,21 +833,21 @@
             diagState.install.callbackCode = result;
             if (result === 0) {
               diagState.install.callbackStatus = "accepted";
-              /* Tell the launcher to refresh — without this, many firmware
+              /* Tell the launcher to refresh â€” without this, many firmware
                * revisions report install success but never show the icon. */
               refreshAppsOnHisenseUI(APP_ID);
               setStatus(
                 "Install request accepted \u2014 the TV firmware reported success, and the launcher has been asked to refresh. " +
                 "Fully restart your TV now (not standby \u2014 unplug for 10 seconds if needed). " +
                 "If Stremio still does not show in the launcher after a full restart, your firmware is silently blocking third-party launcher entries. " +
-                "Just bookmark noobygains.github.io/stremio-vidaa-tv in the TV Browser and open it from there (Method 1). Everything works the same.",
+                "Just bookmark 192.168.100.116:8000 in the TV Browser and open it from there (Method 1). Everything works the same.",
                 "success"
               );
             } else {
               diagState.install.callbackStatus = "failed";
               setStatus(
                 "Install callback returned code " + result + ". Your TV refused to add the app to its launcher. " +
-                "Use Method 1 instead: open the TV Browser and go to noobygains.github.io/stremio-vidaa-tv",
+                "Use Method 1 instead: open the TV Browser and go to 192.168.100.116:8000",
                 "error"
               );
             }

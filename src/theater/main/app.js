@@ -1093,7 +1093,7 @@ module.exports = {
         t2.isTitan || t2.isNetTV ? E2() : C2();
       };
       return (0, r.EH)((async () => {
-        n2.isAuthenticated() && (await n2.syncUser(), await n2.syncAddons(), await n2.syncLibrary(), await n2.syncNotifications());
+        n2.isAuthenticated() && await [n2.syncUser, n2.syncAddons, n2.syncLibrary, n2.syncNotifications].reduce(((e3, t3) => e3.then(t3).catch(((e4) => console.warn("[vidaa:sync] Ctx sync step failed:", e4)))), Promise.resolve());
       })), (0, r.EH)((() => {
         if (m2) {
           const t3 = m2(), n3 = f.C_.find((({ ietf: e3, alpha3: n4 }) => e3 === t3 || n4.includes(t3)));
