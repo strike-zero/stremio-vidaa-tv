@@ -87,7 +87,22 @@
     // ASS/SSA override blocks: "{\an8}", "{\i1}", "{\pos(10,20)\fs30}".
     var OVERRIDE_TAG = /\{\\[^}\r\n]*\}/g;
     window.__vidaaCleanSubtitleText = function(text) {
-        if (typeof text !== 'string' || text.indexOf('{\\') === -1) return text;
-        return text.replace(OVERRIDE_TAG, '');
+        if (typeof text !== 'string') return text; // handle empty
+                // Remove ASS/SSA override tags
+                if (text.indexOf('{\\') !== -1) text = text.replace(OVERRIDE_TAG, '');
+                // Strip HTML tags
+                text = text.replace(/<[^>]+>/g, '');
+                // Replace line breaks with space
+                text = text.replace(/[\r\n]+/g, ' ');
+                // Decode HTML entities
+                var entityMap = {
+                    '&amp;': '&',
+                    '&lt;': '<',
+                    '&gt;': '>',
+                    '&quot;': '"',
+                    '&apos;': "'"
+                };
+                text = text.replace(/&amp;|&lt;|&gt;|&quot;|&apos;/g, function(m){return entityMap[m];});
+                return text;
     };
 })();
