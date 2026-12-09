@@ -61,6 +61,21 @@
       "note": "HTML subtitles: a subtitle listed on the stream itself (stream.subtitles) needs string id, lang and label or the engine silently drops it, and addons often send only url and lang. Default the missing fields so the track is offered.",
       "find": "Object.assign({},e,{origin:\"EXCLUSIVE\",exclusive:!0,embedded:!1})",
       "replace": "Object.assign({},e,{id:\"string\"==typeof e.id?e.id:String(e.url),lang:\"string\"==typeof e.lang?e.lang:\"unknown\",label:\"string\"==typeof e.label?e.label:\"string\"==typeof e.lang?e.lang:\"Subtitles\",origin:\"EXCLUSIVE\",exclusive:!0,embedded:!1})"
+    },
+    {
+      "note": "SRT-to-WebVTT converter (module 499): fix hardcoded r[1] timestamp match so SRT blocks without a leading numeric cue index don't match cue text and get dropped.",
+      "find": "var a=r[1].match(/(\\d+):(\\d+):(\\d+)(?:,(\\d+))?\\s*--?>\\s*(\\d+):(\\d+):(\\d+)(?:,(\\d+))?/);",
+      "replace": "var a=r[i].match(/(\\d+):(\\d+):(\\d+)(?:,(\\d+))?\\s*--?>\\s*(\\d+):(\\d+):(\\d+)(?:,(\\d+))?/);"
+    },
+    {
+      "note": "ASS/SSA tag stripper regex (module 1621): strip all {...} override blocks instead of only leading {\\an1-8} alignment tags.",
+      "find": "u=/^\\{(\\\\an[1-8])+\\}/i",
+      "replace": "u=/\\{[^}]+\\}/g"
+    },
+    {
+      "note": "Platform routing (module 1522): route Vidaa platform to the standard HTML5/HLS.js player implementation instead of native VidaaVideo so HTML subtitle rendering and HLS.js features work on Chromium 88.",
+      "find": "\"Vidaa\"===e.platform?h(f(l)):h(f(a))",
+      "replace": "\"Vidaa\"===e.platform?h(f(a)):h(f(a))"
     }
   ],
   "fixTrailingNewline": "ensure"
