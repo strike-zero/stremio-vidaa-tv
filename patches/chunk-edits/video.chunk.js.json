@@ -71,11 +71,6 @@
       "note": "ASS/SSA tag stripper regex (module 1621): strip all {...} override blocks instead of only leading {\\an1-8} alignment tags.",
       "find": "u=/^\\{(\\\\an[1-8])+\\}/i",
       "replace": "u=/\\{[^}]+\\}/g"
-    },
-    {
-      "note": "Platform routing (module 1522): route Vidaa platform to the standard HTML5/HLS.js player implementation instead of native VidaaVideo so HTML subtitle rendering and HLS.js features work on Chromium 88.",
-      "find": "\"Vidaa\"===e.platform?h(f(l)):h(f(a))",
-      "replace": "\"Vidaa\"===e.platform?h(f(a)):h(f(a))"
     }
   ],
   "fixTrailingNewline": "ensure"
