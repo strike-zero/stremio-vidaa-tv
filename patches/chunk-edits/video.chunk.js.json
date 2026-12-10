@@ -71,7 +71,12 @@
       "note": "ASS/SSA tag stripper regex (module 1621): strip all {...} override blocks instead of only leading {\\an1-8} alignment tags.",
       "find": "u=/^\\{(\\\\an[1-8])+\\}/i",
       "replace": "u=/\\{[^}]+\\}/g"
-    }
+    },
+    {
+          "note": "Embedded subtitles (VidaaVideo / HTML5Video): strip \\r and Unicode line separators (which render as rectangles under white-space:pre-wrap on VIDAA) and decode &apos; / double-encoded HTML entities before setting span.innerHTML.",
+          "find": "i.innerHTML=e,i.style.display=\"inline-block\",i.style.padding=\"0.2em\",i.style.fontSize=Math.floor(t/25)+\"vmin\",",
+          "replace": "i.innerHTML=String(e||\"\").replace(/\\r\\n?|\\u2028|\\u2029/g,\"\\n\").replace(/\\u0000/g,\"\").replace(/&amp;(apos|quot|amp|lt|gt|nbsp|#\\d+|#x[0-9a-fA-F]+);/g,\"&$1;\").replace(/&apos;/g,\"'\"),i.style.display=\"inline-block\",i.style.padding=\"0.2em\",i.style.fontSize=Math.floor(t/25)+\"vmin\","
+        }
   ],
   "fixTrailingNewline": "ensure"
 }
