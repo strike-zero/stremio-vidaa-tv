@@ -130,3 +130,137 @@ test('engine: a stream subtitle with only url and lang is still offered', async 
     { id: 'full', lang: 'eng', label: 'English (full)' },
   ]);
 });
+
+test.describe('embedded subtitles: cue text sanitization', () => {
+  test('sanitizer strips ASS tags, HTML tags, decodes entities, and normalizes line breaks', async ({ page }) => {
+    await bootApp(page, { core: 'none' });
+    const out = await page.evaluate(() => {
+      const s = window.__vidaaSanitizeSubtitleText;
+      return {
+        combined: s('{\\an8}<i>It&apos;s fine.</i>\r\n<i>Don&apos;t go!</i>'),
+        assMulti: s('{\\pos(100,200)\\i1}Hello\\NWorld\\h&amp;\\nAll{\\i0}'),
+        fontAndBr: s('<font color="#ffff00"><b>Speaker:</b></font><br/>Line 2<br />Line 3'),
+        entities: s('&apos;A&apos; &quot;B&quot; &#39;C&#39; &#x27;D&#x27; &ndash; &mdash; &hellip; &#x1F600;'),
+        anglesPreserved: s('I &lt;3 you &amp;&amp; 5 &lt; 10 &amp; &lt;sighs&gt;'),
+        controlsAndBoxes: s('\uFEFFLine 1\u0000\u0007\rLine 2\u2028Line 3\u2029Line 4\u000BLine 5\tEnd&#13;&#10;Next'),
+        vttTimestamp: s('<00:01:02.345><c.yellow>Timed</c>'),
+        cleanUnchanged: s('Just normal text.'),
+        emptyAndNonStr: [s(''), s(null), s(undefined)],
+      };
+    });
+
+    expect(out.combined).toBe("It's fine.\nDon't go!");
+    expect(out.assMulti).toBe('Hello\nWorld &\nAll');
+    expect(out.fontAndBr).toBe('Speaker:\nLine 2\nLine 3');
+    expect(out.entities).toBe('\'A\' "B" \'C\' \'D\' \u2013 \u2014 \u2026 \uD83D\uDE00');
+    expect(out.anglesPreserved).toBe('I <3 you && 5 < 10 & <sighs>');
+    expect(out.controlsAndBoxes).toBe('Line 1\nLine 2\nLine 3\nLine 4\nLine 5 End\nNext');
+    expect(out.vttTimestamp).toBe('Timed');
+    expect(out.cleanUnchanged).toBe('Just normal text.');
+    expect(out.emptyAndNonStr).toEqual(['', null, undefined]);
+  });
+
+  test('sanitizes native <video> TextTrack VTTCues on add, mode change, and cuechange while ignoring metadata tracks', async ({ page }) => {
+    await bootApp(page, { core: 'mock', url: '/#/player/sub-sanitize-test' });
+    const res = await page.evaluate(async () => {
+      const video = document.createElement('video');
+      document.body.appendChild(video);
+
+      // Let MutationObserver attach hookVideo first, then exercise both track add & mode change.
+      await new Promise((r) => setTimeout(r, 50));
+
+      const subTrack = video.addTextTrack('subtitles', 'English', 'en');
+      subTrack.mode = 'showing';
+      subTrack.addCue(new VTTCue(1, 3, '{\\an8}<i>It&apos;s working!</i>\r\nLine two'));
+      subTrack.addCue(new VTTCue(4, 6, '<font color="red">Second</font>\\N&quot;cue&quot;'));
+
+      // Metadata track must NOT be stripped of JSON braces.
+      const metaTrack = video.addTextTrack('metadata', 'meta', 'en');
+      metaTrack.mode = 'hidden';
+      metaTrack.addCue(new VTTCue(0, 10, '{"\\key":"<i>raw</i>"}'));
+
+      // Simulate a browser-demuxed MKV track (cues materialize without JS addCue)
+      // and verify cuechange sanitizes late cues and activeCues.
+      const demuxCue1 = { text: '{\\an8}<i>Demuxed &apos;1&apos;</i>\r\nLine B' };
+      const demuxCue2 = { text: '{\\i1}Late &apos;cue&apos;\r\nNext' };
+      const trackListeners = {};
+      const demuxTrack = {
+        kind: 'subtitles',
+        cues: [demuxCue1],
+        activeCues: [],
+        addEventListener(name, fn) { (trackListeners[name] = trackListeners[name] || []).push(fn); },
+      };
+      const fakeVideo = {
+        textTracks: { length: 1, 0: demuxTrack },
+      };
+      window.__vidaaSanitizeVideoSubtitles(fakeVideo);
+      const afterInit = demuxCue1.text;
+
+      // Late cue arrives and cuechange fires on the hooked track.
+      demuxTrack.cues.push(demuxCue2);
+      demuxTrack.activeCues = [demuxCue2];
+      (trackListeners.cuechange || []).forEach((fn) => fn());
+      const afterCueChange = demuxCue2.text;
+
+      // Verify idempotency on repeated sanitize calls.
+      const beforeRe = subTrack.cues[0].text;
+      window.__vidaaSanitizeVideoSubtitles(video);
+      const afterRe = subTrack.cues[0].text;
+
+      return {
+        cue0: subTrack.cues[0].text,
+        cue1: subTrack.cues[1].text,
+        meta: metaTrack.cues[0].text,
+        beforeRe,
+        afterRe,
+        afterInit,
+        afterCueChange,
+        fakeDirect: (() => {
+          const v2 = document.createElement('video');
+          const t2 = v2.addTextTrack('captions', 'CC', 'en');
+          t2.mode = 'showing';
+          t2.addCue(new VTTCue(0, 2, '{\\an8}Caption &apos;1&apos;'));
+          return t2.cues[0].text;
+        })(),
+      };
+    });
+
+    expect(res.cue0).toBe("It's working!\nLine two");
+    expect(res.cue1).toBe('Second\n"cue"');
+    expect(res.meta).toBe('{"\\key":"<i>raw</i>"}');
+    expect(res.beforeRe).toBe("It's working!\nLine two");
+    expect(res.afterRe).toBe("It's working!\nLine two");
+    expect(res.afterInit).toBe("Demuxed '1'\nLine B");
+    expect(res.afterCueChange).toBe("Late 'cue'\nNext");
+    expect(res.fakeDirect).toBe("Caption '1'");
+  });
+
+  test('engine: external WebVTT preserves <i> styling while removing {\\an8} and decoding &apos;', async ({ page }) => {
+    const vtt = [
+      'WEBVTT',
+      '',
+      '00:00:01.000 --> 00:00:04.000',
+      '{\\an8}It&apos;s <i>italic</i> &amp; clean\r',
+      '',
+    ].join('\n');
+    await page.route('**/test-subs/clean.vtt', (route) => route.fulfill({ status: 200, contentType: 'text/vtt', body: vtt }));
+    await bootApp(page, { core: 'none' });
+    await startEngine(page);
+    await page.evaluate(() => {
+      const v = window.__sub.video;
+      v.dispatch({ type: 'command', commandName: 'addExtraSubtitlesTracks', commandArgs: { tracks: [
+        { id: 'vtt-1', url: location.origin + '/test-subs/clean.vtt', lang: 'eng', label: 'English', origin: 'test' },
+      ] } });
+      v.dispatch({ type: 'setProp', propName: 'selectedExtraSubtitlesTrackId', propValue: 'vtt-1' });
+    });
+    await expect.poll(() => page.evaluate(() => window.__sub.events)).toEqual(['loaded']);
+
+    await page.evaluate(() => window.__sub.setTime(2000));
+    const rendered = await page.evaluate(() => ({
+      text: window.__sub.container.textContent,
+      hasItalic: !!window.__sub.container.querySelector('i'),
+    }));
+    expect(rendered.text).toBe("It's italic & clean");
+    expect(rendered.hasItalic).toBe(true);
+  });
+});

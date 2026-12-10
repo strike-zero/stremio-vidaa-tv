@@ -87,7 +87,10 @@
     // ASS/SSA override blocks: "{\an8}", "{\i1}", "{\pos(10,20)\fs30}".
     var OVERRIDE_TAG = /\{\\[^}\r\n]*\}/g;
     window.__vidaaCleanSubtitleText = function(text) {
-        if (typeof text !== 'string' || text.indexOf('{\\') === -1) return text;
-        return text.replace(OVERRIDE_TAG, '');
+        if (typeof text !== 'string') return text;
+        if (window.__vidaaSanitizeSubtitleText) {
+            return window.__vidaaSanitizeSubtitleText(text, { preserveWebVTT: true });
+        }
+        return text.indexOf('{\\') === -1 ? text : text.replace(OVERRIDE_TAG, '');
     };
 })();
