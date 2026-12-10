@@ -48,9 +48,9 @@
       "replace": "var r=t?e.fallbackUrl:e.url,_vl=e.lang,_vd=window.__vidaaDecodeSubtitle;if(\"string\"==typeof r)return fetch(r).then((function(e){if(e.ok)return _vd?e.arrayBuffer().then((function(e){return _vd(e,_vl)})):e.text();throw new Error(e.status+\" (\"+e.statusText+\")\")}));if(e.buffer instanceof ArrayBuffer)try{const t=new Uint8Array(e.buffer),r=_vd?_vd(t,_vl):(new TextDecoder).decode(t);return Promise.resolve(r)}"
     },
     {
-      "note": "HTML subtitles: strip ASS/SSA override tags ({\\an8}, {\\i1}, …) from the converted text before it is parsed into cues; they were shown as literal text.",
+      "note": "HTML subtitles: normalize CRLF/CR/Unicode line separators (which render as missing-glyph rectangles on VIDAA fonts), strip ASS/SSA override tags, and decode HTML entities (&apos;, &quot;, &amp;, numeric entities) before parsing into cues.",
       "find": ".then((function(e){return c.convert(e)})).then((function(e){return l.parse(e)}))",
-      "replace": ".then((function(e){return c.convert(e)})).then((function(e){return l.parse(window.__vidaaCleanSubtitleText?window.__vidaaCleanSubtitleText(e):e)}))"
+      "replace": ".then((function(e){return c.convert(e)})).then((function(e){var _s=window.__vidaaCleanSubtitleText?window.__vidaaCleanSubtitleText(e):e;return _s=_s.replace(/\\r\\n?|\\u2028|\\u2029/g,\"\\n\").replace(/\\u0000/g,\"\").replace(/&(?:apos|quot|amp|lt|gt|nbsp|#(\\d+)|#x([0-9a-fA-F]+));/g,(function(m,d,h){return d?String.fromCodePoint(parseInt(d,10)):h?String.fromCodePoint(parseInt(h,16)):{\"&apos;\":\"'\",\"&quot;\":'\"',\"&amp;\":\"&\",\"&lt;\":\"<\",\"&gt;\":\">\",\"&nbsp;\":\" \"}[m]||m})),l.parse(_s)}))"
     },
     {
       "note": "HTML subtitles: the cue container was emptied and rebuilt on every time update (several times a second), which makes the text flicker on a slow TV. Build the cues first and leave the DOM alone when neither the visible cues nor the style settings changed.",
