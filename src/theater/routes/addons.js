@@ -20,7 +20,9 @@
         return a2 !== n3.e && (0, i.s7)(e3, n3.e = a2), s2 !== n3.t && (0, i.s7)(t3, n3.t = s2), o2 !== n3.a && (0, i.s7)(d2, n3.a = o2), n3;
       }), { e: void 0, t: void 0, a: void 0 }), e3), (0, a.a0)(o.$n, { icon: "cloud-sync", get label() {
         return n2("STREMIO_TV_ADDONS_SYNC_ADDONS");
-      }, autoFocus: true, onPress: c2 })];
+      }, autoFocus: true, onPress: c2 }), (0, a.a0)(o.$n, { icon: "addons", label: "Manage addons", onPress: () => {
+        window.__vidaaAddonManager && window.__vidaaAddonManager.open();
+      } })];
       var e3, t3, d2;
     } });
   };

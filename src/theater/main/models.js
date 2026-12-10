@@ -47,7 +47,7 @@ module.exports = {
       return { ...e2, catalog: t2, selectable: n2, load: (t3, n3) => e2.load({ request: { type: t3, sort: n3 } }), loading: () => !e2.state().selected, loadNextPage: () => e2.dispatchAction("LoadNextPage") };
     }, T = { selected: null, metaItem: null, addonStreams: [], ratingInfo: null, libraryItem: null }, M = (e2) => {
       var t2;
-      return { ...e2, metaItem: s(null == e2 || null === (t2 = e2.metaItem) || void 0 === t2 ? void 0 : t2.content), addonStreams: e2.streams.map(((e3) => ({ ...e3, content: s(e3.content) }))), ratingInfo: null != e2 && e2.ratingInfo ? s(e2.ratingInfo) : null };
+      return { ...e2, metaItem: s(null == e2 || null === (t2 = e2.metaItem) || void 0 === t2 ? void 0 : t2.content), addonStreams: (window.__vidaaStreamFilter ? window.__vidaaStreamFilter.filterGroups(e2.streams) : e2.streams).map(((e3) => ({ ...e3, content: s(e3.content) }))), ratingInfo: null != e2 && e2.ratingInfo ? s(e2.ratingInfo) : null };
     }, B = () => {
       const e2 = l({ model: "meta_details", modelAction: "MetaDetails", defaultState: T, parseState: M }), { ratingInfo: t2, metaItem: n2, libraryItem: r2 } = (0, i.J)(e2.state), o2 = () => {
         var e3, t3;

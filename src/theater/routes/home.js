@@ -32,8 +32,10 @@
       const e3 = localStorage.getItem("warningModalDismissed");
       G(!e3 && (g2.isTitan || g2.isNetTV || g2.isVidaa));
     })), (0, r.Rc)((() => {
+      window.__vidaaHome = { preview: B2, setPreview: W, catalogs: () => v2.catalogs(), panelOpen: x };
       v2.load();
     })), (0, r.Ki)((() => {
+      window.__vidaaHome = null;
       v2.unload();
     })), (0, r.a0)(s.YW, { get class() {
       return I.home;

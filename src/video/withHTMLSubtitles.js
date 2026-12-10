@@ -127,8 +127,13 @@ module.exports = {
         h.style.position = "absolute", h.style.right = "0", h.style.bottom = "0", h.style.left = "0", h.style.zIndex = "1", h.style.textAlign = "center", d.style.position = "relative", d.style.zIndex = "0", d.appendChild(h);
         var f = { time: null }, g = null, m = new n(), p = false, v = [], y = null, T = null, b = 100, E = 0, S = "rgb(255, 255, 255)", A = "rgba(0, 0, 0, 0)", k = "rgb(34, 34, 34)", L = 1, R = { extraSubtitlesTracks: false, selectedExtraSubtitlesTrackId: false, extraSubtitlesDelay: false, extraSubtitlesSize: false, extraSubtitlesOffset: false, extraSubtitlesTextColor: false, extraSubtitlesBackgroundColor: false, extraSubtitlesOutlineColor: false, extraSubtitlesOpacity: false };
         function I() {
-          for (; h.hasChildNodes(); ) h.removeChild(h.lastChild);
-          null !== g && null !== f.time && isFinite(f.time) && (h.style.bottom = E + "%", h.style.opacity = L, u.render(g, f.time - T).forEach((function(e3) {
+          window.__vidaaSubState = { cues: g, delay: T, time: f.time };
+          var _vn = null !== g && null !== f.time && isFinite(f.time) ? u.render(g, f.time - T) : null, _vs = null === _vn ? "" : _vn.map((function(e3) {
+            return e3.innerHTML;
+          })).join("") + "" + [b, E, S, A, k, L, window.screen720p].join("|");
+          if (h.__vidaaCueSig === _vs) return;
+          for (h.__vidaaCueSig = _vs; h.hasChildNodes(); ) h.removeChild(h.lastChild);
+          null !== _vn && (h.style.bottom = E + "%", h.style.opacity = L, _vn.forEach((function(e3) {
             e3.style.display = "inline-block", e3.style.padding = "0.2em", e3.style.whiteSpace = "pre-wrap";
             var t4 = window.screen720p ? 1.538 : 1;
             e3.style.fontSize = Math.floor(b / 25 * t4) + "vmin", e3.style.color = S, e3.style.backgroundColor = A, e3.style.textShadow = "-0.15rem -0.15rem 0.15rem " + k + ", 0px -0.15rem 0.15rem " + k + ", 0.15rem -0.15rem 0.15rem " + k + ", -0.15rem 0px 0.15rem " + k + ", 0.15rem 0px 0.15rem " + k + ", -0.15rem 0.15rem 0.15rem " + k + ", 0px 0.15rem 0.15rem " + k + ", 0.15rem 0.15rem 0.15rem " + k, h.appendChild(e3), h.appendChild(document.createElement("br"));
@@ -175,13 +180,15 @@ module.exports = {
               if (n2) {
                 y = n2.id, T = 0, (function e4(t5, i2) {
                   (function(e5, t6) {
-                    var r3 = t6 ? e5.fallbackUrl : e5.url;
+                    var r3 = t6 ? e5.fallbackUrl : e5.url, _vl = e5.lang, _vd = window.__vidaaDecodeSubtitle;
                     if ("string" == typeof r3) return fetch(r3).then((function(e6) {
-                      if (e6.ok) return e6.text();
+                      if (e6.ok) return _vd ? e6.arrayBuffer().then((function(e7) {
+                        return _vd(e7, _vl);
+                      })) : e6.text();
                       throw new Error(e6.status + " (" + e6.statusText + ")");
                     }));
                     if (e5.buffer instanceof ArrayBuffer) try {
-                      const t7 = new Uint8Array(e5.buffer), r4 = new TextDecoder().decode(t7);
+                      const t7 = new Uint8Array(e5.buffer), r4 = _vd ? _vd(t7, _vl) : new TextDecoder().decode(t7);
                       return Promise.resolve(r4);
                     } catch (e6) {
                       return Promise.reject(e6);
@@ -190,7 +197,7 @@ module.exports = {
                   })(t5, i2).then((function(e5) {
                     return c.convert(e5);
                   })).then((function(e5) {
-                    return l.parse(e5);
+                    return l.parse(window.__vidaaCleanSubtitleText ? window.__vidaaCleanSubtitleText(e5) : e5);
                   })).then((function(e5) {
                     y === n2.id && (g = e5, I(), m.emit("extraSubtitlesTrackLoaded", n2));
                   })).catch((function(t6) {
@@ -269,7 +276,7 @@ module.exports = {
               return true;
             case "load":
               return _("unload"), t4.stream && Array.isArray(t4.stream.subtitles) && _("addExtraSubtitlesTracks", { tracks: t4.stream.subtitles.map((function(e4) {
-                return Object.assign({}, e4, { origin: "EXCLUSIVE", exclusive: true, embedded: false });
+                return Object.assign({}, e4, { id: "string" == typeof e4.id ? e4.id : String(e4.url), lang: "string" == typeof e4.lang ? e4.lang : "unknown", label: "string" == typeof e4.label ? e4.label : "string" == typeof e4.lang ? e4.lang : "Subtitles", origin: "EXCLUSIVE", exclusive: true, embedded: false });
               })) }), false;
             case "unload":
               return g = null, v = [], y = null, T = null, I(), D("extraSubtitlesTracks"), D("selectedExtraSubtitlesTrackId"), D("extraSubtitlesDelay"), false;

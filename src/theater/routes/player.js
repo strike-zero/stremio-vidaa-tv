@@ -249,23 +249,30 @@
   const f = (e2) => (0, h.Mj)(e2).toRgbString(), k = (e2) => e2.map((({ id: e3, lang: n2, label: t2, embedded: r2, origin: o2 }) => {
     var i2, l2;
     const a2 = null !== (i2 = null !== (l2 = b.eo.label(n2)) && void 0 !== l2 ? l2 : n2) && void 0 !== i2 ? i2 : "UNKNOWN";
-    return { id: e3, label: r2 && t2 ? b.eo.label(t2) : a2, group: a2, tag: r2 ? "EMBEDDED" : null != o2 ? o2 : null };
+    return { id: e3, lang: n2, label: r2 && t2 ? b.eo.label(t2) : a2, group: a2, tag: r2 ? "EMBEDDED" : null != o2 ? o2 : null };
   })), y = (e2) => [...new Set(e2.map((({ group: e3 }) => e3)).filter(((e3) => null != e3)))].map(((n2) => {
     const t2 = e2.filter(((e3) => e3.group === n2));
     return { label: n2, selected: () => t2.some((({ selected: e3 }) => e3 && e3())), options: t2 };
-  })).sort(((e3, n2) => "UNKNOWN" === e3.label ? 0 : e3.label.toLowerCase().localeCompare(n2.label.toLowerCase()))), S = (e2, n2, t2, r2, o2, l2, a2) => {
+  })).sort(((e3, n2) => {
+    var t2 = window.__vidaaSubGroupRank;
+    if (t2) {
+      var r2 = t2(e3) - t2(n2);
+      if (r2) return r2;
+    }
+    return "UNKNOWN" === e3.label ? 0 : e3.label.toLowerCase().localeCompare(n2.label.toLowerCase());
+  })), S = (e2, n2, t2, r2, o2, l2, a2) => {
     const { t: d2 } = (0, u.B)(), c2 = (0, s.W6)(), { settings: g2, updateSettings: p2 } = e2, m2 = Array.from(Array(8).keys(), ((e3) => 0.25 * e3 + 0.25)).reverse().map(((e3) => ({ label: `x ${e3}`, selected: () => e3 === t2.state().playbackSpeed, onClick: () => t2.setProp("playbackSpeed", e3) }))), { audioTracks: v2, subtitlesTracks: h2, extraSubtitlesTracks: S2, extraSubtitlesDelay: x2, selectedSubtitlesTrackId: w2, selectedExtraSubtitlesTrackId: T2, subtitlesSize: A2, subtitlesTextColor: C2, subtitlesOutlineColor: P2, subtitlesBackgroundColor: I2, subtitlesOpacity: E2, subtitlesOffset: O2, extraSubtitlesSize: H2, extraSubtitlesTextColor: Y2, extraSubtitlesOutlineColor: N2, extraSubtitlesBackgroundColor: R2, extraSubtitlesOpacity: L2, extraSubtitlesOffset: $2 } = (0, i.J)(t2.state);
     return { speed: m2, subtitles: () => {
       var e3;
       return [{ label: "LANGUAGE", options: [{ label: "NONE", selected: () => null === w2() && null === T2(), onClick: () => {
-        t2.setProp("selectedSubtitlesTrackId", null), t2.setProp("selectedExtraSubtitlesTrackId", null);
-      } }, ...y([...k(h2()).map((({ id: e4, label: r3, group: o3, tag: i2 }) => ({ label: r3, group: o3, tag: i2, selected: () => e4 === w2(), onClick: () => {
-        t2.setProp("selectedSubtitlesTrackId", e4), t2.setProp("selectedExtraSubtitlesTrackId", null), n2.updateStream({ subtitleTrack: { id: e4, embedded: true } });
-      } }))), ...k(S2()).map((({ id: e4, label: r3, group: o3, tag: i2 }) => ({ label: r3, group: o3, tag: i2, selected: () => e4 === T2(), onClick: () => {
-        t2.setProp("selectedExtraSubtitlesTrackId", e4), t2.setProp("selectedSubtitlesTrackId", null), n2.updateStream({ subtitleTrack: { id: e4, embedded: false } });
+        t2.setProp("selectedSubtitlesTrackId", null), t2.setProp("selectedExtraSubtitlesTrackId", null), window.__vidaaTrackPicked && window.__vidaaTrackPicked("sub", null, [], n2.state());
+      } }, ...y([...k(h2()).map((({ id: e4, lang: _vl, label: r3, group: o3, tag: i2 }) => ({ lang: _vl, label: r3, group: o3, tag: i2, selected: () => e4 === w2(), onClick: () => {
+        t2.setProp("selectedSubtitlesTrackId", e4), t2.setProp("selectedExtraSubtitlesTrackId", null), n2.updateStream({ subtitleTrack: { id: e4, embedded: true } }), window.__vidaaTrackPicked && window.__vidaaTrackPicked("sub", e4, h2(), n2.state());
+      } }))), ...k(S2()).map((({ id: e4, lang: _vl, label: r3, group: o3, tag: i2 }) => ({ lang: _vl, label: r3, group: o3, tag: i2, selected: () => e4 === T2(), onClick: () => {
+        t2.setProp("selectedExtraSubtitlesTrackId", e4), t2.setProp("selectedSubtitlesTrackId", null), n2.updateStream({ subtitleTrack: { id: e4, embedded: false } }), window.__vidaaTrackPicked && window.__vidaaTrackPicked("sub", e4, S2(), n2.state());
       } })))])] }, { disabled: () => null === T2(), label: "DELAY", options: [{ icon: "more-vertical", label: (null !== (e3 = x2()) && void 0 !== e3 ? e3 : 0) / 1e3 + "s", onClick: r2 }] }, { disabled: () => null === H2() && null === A2(), label: "SIZE", options: [{ icon: "more-vertical", label: `${g2().subtitlesSize} %`, onClick: o2 }] }, { disabled: () => null === $2() && null === O2(), label: "SUBSPICKER_VERTICAL_OFFSET", options: [{ icon: "more-vertical", label: `${g2().subtitlesOffset} %`, onClick: a2 }] }, { disabled: () => null === L2() && null === E2(), label: d2("OPACITY"), options: [{ icon: "more-vertical", label: `${g2().subtitlesOpacity} %`, onClick: l2 }] }, { disabled: () => null === Y2() && null === C2(), label: "TEXT_COLOR", options: b.aH.R1.filter(((e4) => "rgba(0, 0, 0, 0)" !== e4)).map(((e4) => ({ color: e4, selected: () => f(g2().subtitlesTextColor) === e4, onClick: () => p2({ subtitlesTextColor: e4 }) }))) }, { disabled: () => null === N2() && null === P2(), label: "OUTLINE_COLOR", options: b.aH.R1.map(((e4) => ({ color: e4, selected: () => f(g2().subtitlesOutlineColor) === e4, onClick: () => p2({ subtitlesOutlineColor: e4 }) }))) }, { disabled: () => null === R2() && null === I2(), label: "BACKGROUND_COLOR", options: b.aH.R1.map(((e4) => ({ color: e4, selected: () => f(g2().subtitlesBackgroundColor) === e4, onClick: () => p2({ subtitlesBackgroundColor: e4 }) }))) }];
     }, audio: () => k(v2()).map((({ id: e3, label: r3 }) => ({ label: r3, selected: () => t2.state().selectedAudioTrackId === e3, onClick: () => {
-      t2.setProp("selectedAudioTrackId", e3), n2.updateStream({ audioTrack: { id: e3 } });
+      t2.setProp("selectedAudioTrackId", e3), n2.updateStream({ audioTrack: { id: e3 } }), window.__vidaaTrackPicked && window.__vidaaTrackPicked("audio", e3, v2(), n2.state());
     } }))), videos: () => {
       var e3, t3;
       return null !== (e3 = null === (t3 = n2.state().metaItem) || void 0 === t3 || null === (t3 = t3.ready) || void 0 === t3 ? void 0 : t3.videos.filter((({ season: e4 }) => {
@@ -527,7 +534,7 @@
       C2.setProp("paused", !Ne());
     }, un = (e3) => {
       C2.setProp("time", e3);
-    }, dn = (e3) => {
+    }, dn = window.__vidaaSetExtraSubDelay = (e3) => {
       C2.setProp("extraSubtitlesDelay", e3);
     }, cn = (e3) => {
       w2.updateSettings({ subtitlesSize: e3 });
@@ -587,7 +594,7 @@
       }
     })), (0, o.EH)((() => {
       if (C2.ready() && null !== He()) {
-        const { subtitlesLanguage: e3, secondarySubtitlesLanguage: n3, audioLanguage: t3, secondaryAudioLanguage: r2 } = w2.settings(), { streamState: o2 } = T2.state(), i2 = (e4, n4) => e4.find((({ lang: e5 }) => b.eo.matches(e5, n4)));
+        const { subtitlesLanguage: e3, secondarySubtitlesLanguage: n3, audioLanguage: t3, secondaryAudioLanguage: r2 } = window.__vidaaTrackPrefs ? window.__vidaaTrackPrefs(w2.settings(), T2.state()) : w2.settings(), { streamState: o2 } = T2.state(), i2 = (e4, n4) => e4.find((({ lang: e5 }) => b.eo.matches(e5, n4)));
         if (!ge2() && !ve2()) {
           if (null != o2 && o2.subtitleTrack) {
             const { id: e4, embedded: n4 } = o2.subtitleTrack, t4 = n4 && e4 ? e4 : null, r3 = !n4 && e4 ? e4 : null;

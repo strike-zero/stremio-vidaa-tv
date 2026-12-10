@@ -56,7 +56,7 @@ module.exports = {
         m("time"), m("buffering");
       }, r2.oncanplay = function() {
         m("buffering");
-      }, r2.canplaythrough = function() {
+      }, r2.oncanplaythrough = function() {
         m("buffering");
       }, r2.onloadedmetadata = function() {
         m("loaded");
@@ -149,12 +149,12 @@ module.exports = {
             }), r2.src = c.url) : g(Object.assign({}, s.UNSUPPORTED_STREAM, { critical: true, stream: n2 ? n2.stream : null }));
             break;
           case "unload":
-            r2.textTracks.onaddtrack = null, r2.audioTracks.onaddtrack = null, c = null, Array.from(r2.textTracks).forEach((function(e4) {
+            r2.textTracks && (r2.textTracks.onaddtrack = null), r2.audioTracks && (r2.audioTracks.onaddtrack = null), c = null, Array.from(r2.textTracks).forEach((function(e4) {
               e4.oncuechange = null;
             })), r2.removeAttribute("src"), r2.load(), r2.currentTime = 0, m("stream"), m("loaded"), m("paused"), m("time"), m("duration"), m("buffering"), m("subtitlesTracks"), m("selectedSubtitlesTrackId"), m("audioTracks"), m("selectedAudioTrackId");
             break;
           case "destroy":
-            p("unload"), u = true, m("volume"), m("muted"), m("playbackSpeed"), l.removeAllListeners(), r2.onerror = null, r2.onended = null, r2.onpause = null, r2.onplay = null, r2.ontimeupdate = null, r2.ondurationchange = null, r2.onwaiting = null, r2.onseeking = null, r2.onseeked = null, r2.onstalled = null, r2.onplaying = null, r2.oncanplay = null, r2.canplaythrough = null, r2.onloadeddata = null, r2.onvolumechange = null, r2.onratechange = null, r2.textTracks.onchange = null, t2.removeChild(r2);
+            p("unload"), u = true, m("volume"), m("muted"), m("playbackSpeed"), l.removeAllListeners(), r2.onerror = null, r2.onended = null, r2.onpause = null, r2.onplay = null, r2.ontimeupdate = null, r2.ondurationchange = null, r2.onwaiting = null, r2.onseeking = null, r2.onseeked = null, r2.onstalled = null, r2.onplaying = null, r2.oncanplay = null, r2.oncanplaythrough = null, r2.canplaythrough = null, r2.onloadeddata = null, r2.onvolumechange = null, r2.onratechange = null, r2.textTracks.onchange = null, t2.removeChild(r2);
         }
       }
       this.on = function(e3, t3) {

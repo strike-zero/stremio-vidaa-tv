@@ -40,7 +40,7 @@ module.exports = {
       return 0 <= l2 && l2 <= 1 && 0 <= s2 && s2 <= 1 ? { x: e2.x + l2 * o2, y: e2.y + l2 * i2 } : null;
     }, m = (e2, t2) => Math.sqrt(Math.pow(e2.x - t2.x, 2) + Math.pow(e2.y - t2.y, 2)), g = (e2, t2, n2) => {
       var r2;
-      const o2 = t2.filter(((t3) => e2.id !== t3.id)).filter(((t3) => ((e3, t4, n3) => {
+      const o2 = t2.filter(((t3) => e2.id !== t3.id && (true !== t3.layoutUpdate || t3.layout.width > 0 || t3.layout.height > 0))).filter(((t3) => ((e3, t4, n3) => {
         switch (n3) {
           case "up":
             return t4.layout.top <= e3.layout.bottom && t4.layout.bottom <= e3.layout.top;
@@ -70,17 +70,20 @@ module.exports = {
           if (n3) switch (r4) {
             case "up":
               o4 = m({ x: e3.layout.center.x, y: e3.layout.top }, n3);
+              break;
             case "down":
               o4 = m({ x: e3.layout.center.x, y: e3.layout.bottom }, n3);
+              break;
             case "left":
               o4 = m({ x: e3.layout.left, y: e3.layout.center.y }, n3);
+              break;
             case "right":
               o4 = m({ x: e3.layout.right, y: e3.layout.center.y }, n3);
           }
           return o4;
         })(e2, t3, i2, n2);
         return { item: t3, distance: a2, offset: o3 };
-      })).sort(((e3, t3) => e3.distance - t3.distance)).sort(((e3, t3) => Math.abs(e3.offset) - Math.abs(t3.offset))).map((({ item: e3 }) => e3));
+      })).sort(((e3, t3) => e3.distance + 0.5 * Math.abs(e3.offset) - (t3.distance + 0.5 * Math.abs(t3.offset)))).map((({ item: e3 }) => e3));
       return null !== (r2 = o2[0]) && void 0 !== r2 ? r2 : void 0;
     }, y = (e2, t2) => {
       var n2;
@@ -126,6 +129,7 @@ module.exports = {
       }, _ = async (e3) => {
         const t3 = O2();
         if (!t3) return;
+        N2(p2().filter((({ area: e4 }) => e4 === t3.area)).map((({ id: e4 }) => e4))), N2(C2().map((({ id: e4 }) => e4)));
         const n3 = p2().filter((({ area: e4 }) => e4 === t3.area)), r2 = g(t3, n3, e3);
         if (r2) return D2(r2, e3);
         const o2 = C2().find((({ id: e4 }) => e4 === t3.area));
